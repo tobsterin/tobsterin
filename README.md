@@ -7,7 +7,7 @@
 
 ### Federated healthcare data across borders.
 
-<sub>GDPR · NHS DSPT</sub>
+<sub>FHIR-aligned · designed for GDPR data residency</sub>
 
 </div>
 
