@@ -1,59 +1,43 @@
-<div align="center">
+## About me
 
-<a href="https://github.com/tobsterin/Multi-Region-EHR-API">
-  <img src="./assets/federated-identity.svg" width="100%"
-       alt="Three patient records for the same person — in the UK, Germany and France — resolving to a single pseudonymised identity in a global master patient index, while every clinical record stays in its own region" />
-</a>
+I’m Sam, a residential architect in London moving into digital business analysis and systems design. I run Retro Design House, where I often start a brief by asking a family to walk me through an ordinary day at home. That’s usually when I find out what they’ve left out of the brief.
 
-### Federated healthcare data across borders.
+At STArchitects we kept redrawing similar kitchens and bathrooms for different flats. I built AutoCAD blocks so we could switch layouts from a dropdown. My manager was sceptical until I showed him on a drawing he knew. Then he started showing other people.
 
-<sub>FHIR-aligned · designed for GDPR data residency</sub>
-
-</div>
-
----
+I’m interested in working with users and engineers to decide how software should behave, especially when information is sensitive or incomplete. I hold the AWS Certified Solutions Architect – Associate certification.
 
 ## [Multi-Region EHR API](https://github.com/tobsterin/Multi-Region-EHR-API)
 
-**One person. Three countries. Three patient records. One identity.**
+**If a patient moves abroad, how can a clinician find out where their records are held?**
+
+I built an independent AWS prototype to explore that question. A shared index links a patient’s identifiers across the UK, Germany and France. Each region keeps its own clinical records.
+
+[![Three regional records linked by one shared patient identity, with clinical data stored separately in each region.](./assets/federated-identity.svg)](https://github.com/tobsterin/Multi-Region-EHR-API#1-core-architecture)
+
+### What works today
+
+In this example the French record refers to a German identifier, and the German record refers to a UK identifier. The two lookups return the same patient UUID. Neither response contains clinical notes.
 
 ```console
-# asked from France
-$ mpi GET "/mpi?national_id=<UK national ID>"
+$ mpi GET "/mpi?national_id=<UK national ID>" "$CLIN"
 [{"region": "uk", "patient_uuid": "7956c0ad-a8b6-44d6-add2-940f4f90c745"}]
 
-# asked from the UK
-$ mpi GET "/mpi?national_id=<FR national ID>"
+$ mpi GET "/mpi?national_id=<FR national ID>" "$CLIN"
 [{"region": "fr", "patient_uuid": "7956c0ad-a8b6-44d6-add2-940f4f90c745"}]
 ```
 
-The identity resolves globally. The patient records don't.
+The order of registration matters. If the record being referenced hasn’t been registered yet, the link can be missed. The [patient walkthrough](https://github.com/tobsterin/Multi-Region-EHR-API#5-follow-a-patient-across-borders) shows how that can happen.
 
-### Reading across a border
+### What I’m designing next
 
-<a href="https://github.com/tobsterin/Multi-Region-EHR-API#planned-read-path">
-  <img src="./assets/federated-read.svg" width="100%"
-       alt="The planned federated read path: starting from a patient's French record, the global MPI resolves a patient UUID and lists every region it is registered in; each region exchanges the UUID for its own local patient id, reads its clinical table and returns the records, which the requesting region combines in memory only" />
-</a>
+**If one region can’t respond, how do we stop a partial history looking complete?**
 
-UUIDs cross regions. Local patient IDs don't. Clinical records stay put.
+I’ve written user stories and test cases for a proposed GP summary. One covers the warning a clinician should see when a region is unavailable. Another links each summary line to its source encounter. GP review and implementation are still ahead.
 
-**Tables deployed — federated read path next.**
+The diagram below shows a proposed way to request clinical records across borders. Each region would need to authorise access before returning any clinical information.
 
-**[→ Explore the architecture](https://github.com/tobsterin/Multi-Region-EHR-API#1-core-architecture)**
+[![Proposed clinical read path from a regional record through the identity index to separate regional requests.](./assets/federated-read.svg)](https://github.com/tobsterin/Multi-Region-EHR-API#planned-read-path-for-individual-clinical-records)
 
-**[→ A patient's journey across borders](https://github.com/tobsterin/Multi-Region-EHR-API#5-follow-a-patient-across-borders)**
+[Architecture](https://github.com/tobsterin/Multi-Region-EHR-API#1-core-architecture) · [Patient walkthrough](https://github.com/tobsterin/Multi-Region-EHR-API#5-follow-a-patient-across-borders) · [Threat model](https://github.com/tobsterin/Multi-Region-EHR-API#9-operations--threat-model)
 
-**[→ Read the threat model](https://github.com/tobsterin/Multi-Region-EHR-API#9-operations--threat-model)**
-
----
-
-<div align="center">
-<sub>
-
-**Under the hood**
-
-Terraform · AWS Lambda · DynamoDB Global Tables · API Gateway · Cognito · Python · FHIR R4 · SNOMED CT
-
-</sub>
-</div>
+**Tools** · Python · Terraform · AWS Lambda · API Gateway · DynamoDB · Cognito · FHIR R4
